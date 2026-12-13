@@ -60,12 +60,13 @@
       #unity-container.unity-desktop #unity-canvas,
       #unity-container.unity-mobile #unity-canvas,
       #unity-container:fullscreen #unity-canvas,
-      #unity-container:-webkit-full-screen #unity-canvas {
-        width: 100% !important;
-        height: 100% !important;
+      #unity-container:-webkit-full-screen #unity-canvas,
+      #unity-canvas:fullscreen,
+      #unity-canvas:-webkit-full-screen {
         max-width: 100% !important;
         max-height: 100% !important;
         display: block !important;
+        object-fit: contain !important;
       }
     </style>
   </head>
@@ -158,16 +159,32 @@
           height = width * (16 / 9);
         }
 
-        container.style.setProperty("width", Math.round(width) + "px", "important");
-        container.style.setProperty("height", Math.round(height) + "px", "important");
-        canvas.style.setProperty("width", "100%", "important");
-        canvas.style.setProperty("height", "100%", "important");
+        var roundedWidth = Math.round(width);
+        var roundedHeight = Math.round(height);
+
+        container.style.setProperty("width", roundedWidth + "px", "important");
+        container.style.setProperty("height", roundedHeight + "px", "important");
+        canvas.style.setProperty("width", roundedWidth + "px", "important");
+        canvas.style.setProperty("height", roundedHeight + "px", "important");
       }
+
+      function onFullscreenChange() {
+        syncPortraitFrame();
+        setTimeout(syncPortraitFrame, 100);
+      }
+
+      var fsButton = document.querySelector("#unity-fullscreen-button");
+      fsButton.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        toggleContainerFullscreen();
+      }, true);
 
       syncPortraitFrame();
       window.addEventListener("resize", syncPortraitFrame);
-      document.addEventListener("fullscreenchange", syncPortraitFrame);
-      document.addEventListener("webkitfullscreenchange", syncPortraitFrame);
+      document.addEventListener("fullscreenchange", onFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
       document.querySelector("#unity-loading-bar").style.display = "block";
 
@@ -178,13 +195,13 @@
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
         }).then((unityInstance) => {
           document.querySelector("#unity-loading-bar").style.display = "none";
-          var fsButton = document.querySelector("#unity-fullscreen-button");
-          fsButton.onclick = (e) => {
+          fsButton.onclick = function(e) {
             e.preventDefault();
             e.stopPropagation();
             toggleContainerFullscreen();
           };
           syncPortraitFrame();
+          setTimeout(syncPortraitFrame, 150);
         }).catch((message) => {
           alert(message);
         });
