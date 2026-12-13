@@ -18,9 +18,10 @@
         margin: 0;
         padding: 0;
         background: #0d0d0d;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
         overflow: hidden;
       }
 
@@ -39,6 +40,7 @@
         right: auto !important;
         bottom: auto !important;
         transform: none !important;
+        margin: 0 auto !important;
         aspect-ratio: 9 / 16 !important;
         height: 92vh !important;
         width: auto !important;
@@ -72,6 +74,7 @@
         max-width: 100% !important;
         max-height: 100% !important;
         display: block !important;
+        margin: 0 auto !important;
         object-fit: contain !important;
       }
     </style>
@@ -178,6 +181,8 @@
         var roundedWidth = Math.round(width);
         var roundedHeight = Math.round(height);
 
+        container.style.setProperty("margin-left", "auto", "important");
+        container.style.setProperty("margin-right", "auto", "important");
         container.style.setProperty("width", roundedWidth + "px", "important");
         container.style.setProperty("height", roundedHeight + "px", "important");
         canvas.style.setProperty("width", roundedWidth + "px", "important");
