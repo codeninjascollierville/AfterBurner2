@@ -31,27 +31,6 @@
         pointer-events: none !important;
       }
 
-      #unity-footer {
-        position: absolute !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 4px 8px !important;
-        float: none !important;
-        clear: both !important;
-        pointer-events: none;
-      }
-
-      #unity-logo-title-footer,
-      #unity-build-title {
-        float: none !important;
-        position: static !important;
-        margin: 0 !important;
-        max-width: 100% !important;
-      }
-
       #unity-container,
       #unity-container.unity-desktop,
       #unity-container.unity-mobile {
@@ -60,6 +39,7 @@
         top: auto !important;
         right: auto !important;
         bottom: auto !important;
+        transform: none !important;
         margin: 0 auto !important;
         aspect-ratio: 9 / 16 !important;
         height: 92vh !important;
@@ -117,7 +97,6 @@
     <script>
       var container = document.querySelector("#unity-container");
       var canvas = document.querySelector("#unity-canvas");
-      var rightOffsetPx = 60;
 
       function removeUnityFullscreenButton() {
         var btns = document.querySelectorAll("#unity-fullscreen-button, .unity-fullscreen-button");
@@ -202,9 +181,10 @@
         var roundedWidth = Math.round(width);
         var roundedHeight = Math.round(height);
 
+        container.style.setProperty("margin-left", "auto", "important");
+        container.style.setProperty("margin-right", "auto", "important");
         container.style.setProperty("width", roundedWidth + "px", "important");
         container.style.setProperty("height", roundedHeight + "px", "important");
-        container.style.setProperty("transform", isFullscreen ? "none" : "translateX(" + rightOffsetPx + "px)", "important");
         canvas.style.setProperty("width", roundedWidth + "px", "important");
         canvas.style.setProperty("height", roundedHeight + "px", "important");
       }
