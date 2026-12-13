@@ -42,6 +42,19 @@
         align-items: center !important;
       }
 
+      #unity-container:fullscreen,
+      #unity-container:-webkit-full-screen {
+        width: auto !important;
+        height: 100vh !important;
+        max-width: calc(100vh * 9 / 16) !important;
+        aspect-ratio: 9 / 16 !important;
+        margin: auto !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        background: #0d0d0d !important;
+      }
+
       #unity-canvas,
       #unity-container.unity-desktop #unity-canvas,
       #unity-container.unity-mobile #unity-canvas {
@@ -50,6 +63,13 @@
         max-width: 100% !important;
         max-height: 100% !important;
         display: block !important;
+      }
+
+      #unity-canvas:fullscreen,
+      #unity-canvas:-webkit-full-screen {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
       }
     </style>
   </head>
@@ -107,8 +127,12 @@
       };
 
       function syncPortraitFrame() {
-        var maxHeight = window.innerHeight * 0.92;
-        var maxWidth = window.innerWidth * 0.96;
+        var isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        var heightRatio = isFullscreen ? 1.0 : 0.92;
+        var widthRatio = isFullscreen ? 1.0 : 0.96;
+
+        var maxHeight = window.innerHeight * heightRatio;
+        var maxWidth = window.innerWidth * widthRatio;
         var height = maxHeight;
         var width = height * (9 / 16);
 
@@ -125,6 +149,8 @@
 
       syncPortraitFrame();
       window.addEventListener("resize", syncPortraitFrame);
+      document.addEventListener("fullscreenchange", syncPortraitFrame);
+      document.addEventListener("webkitfullscreenchange", syncPortraitFrame);
 
       document.querySelector("#unity-loading-bar").style.display = "block";
 
