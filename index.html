@@ -24,6 +24,12 @@
         overflow: hidden;
       }
 
+      #unity-fullscreen-button {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
       #unity-container,
       #unity-container.unity-desktop,
       #unity-container.unity-mobile {
@@ -82,13 +88,40 @@
       <div id="unity-warning"></div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
         <div id="unity-build-title">AfterBurner2</div>
       </div>
     </div>
     <script>
       var container = document.querySelector("#unity-container");
       var canvas = document.querySelector("#unity-canvas");
+
+      function removeUnityFullscreenButton() {
+        var btns = document.querySelectorAll("#unity-fullscreen-button, .unity-fullscreen-button");
+        btns.forEach(function(btn) {
+          if (btn && btn.parentNode) {
+            btn.parentNode.removeChild(btn);
+          }
+        });
+      }
+
+      function lockCanvasFullscreenToContainer() {
+        var methods = ["requestFullscreen", "webkitRequestFullscreen", "mozRequestFullScreen", "msRequestFullscreen"];
+        methods.forEach(function(method) {
+          if (typeof canvas[method] === "function") {
+            canvas[method] = function() {
+              if (typeof container[method] === "function") {
+                return container[method]();
+              }
+              if (container.requestFullscreen) {
+                return container.requestFullscreen();
+              }
+              if (container.webkitRequestFullscreen) {
+                return container.webkitRequestFullscreen();
+              }
+            };
+          }
+        });
+      }
 
       function unityShowBanner(msg, type) {
         var warningBanner = document.querySelector("#unity-warning");
@@ -127,23 +160,6 @@
         return document.fullscreenElement || document.webkitFullscreenElement || null;
       }
 
-      function toggleContainerFullscreen() {
-        if (getFullscreenElement()) {
-          if (document.exitFullscreen) {
-            document.exitFullscreen();
-          } else if (document.webkitExitFullscreen) {
-            document.webkitExitFullscreen();
-          }
-          return;
-        }
-
-        if (container.requestFullscreen) {
-          container.requestFullscreen();
-        } else if (container.webkitRequestFullscreen) {
-          container.webkitRequestFullscreen();
-        }
-      }
-
       function syncPortraitFrame() {
         var isFullscreen = Boolean(getFullscreenElement());
         var heightRatio = isFullscreen ? 1.0 : 0.92;
@@ -169,19 +185,15 @@
       }
 
       function onFullscreenChange() {
+        removeUnityFullscreenButton();
         syncPortraitFrame();
         setTimeout(syncPortraitFrame, 100);
       }
 
-      var fsButton = document.querySelector("#unity-fullscreen-button");
-      fsButton.addEventListener("click", function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
-        toggleContainerFullscreen();
-      }, true);
-
+      removeUnityFullscreenButton();
+      lockCanvasFullscreenToContainer();
       syncPortraitFrame();
+
       window.addEventListener("resize", syncPortraitFrame);
       document.addEventListener("fullscreenchange", onFullscreenChange);
       document.addEventListener("webkitfullscreenchange", onFullscreenChange);
@@ -195,13 +207,13 @@
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
         }).then((unityInstance) => {
           document.querySelector("#unity-loading-bar").style.display = "none";
-          fsButton.onclick = function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleContainerFullscreen();
-          };
+          removeUnityFullscreenButton();
+          lockCanvasFullscreenToContainer();
           syncPortraitFrame();
-          setTimeout(syncPortraitFrame, 150);
+          setTimeout(function() {
+            removeUnityFullscreenButton();
+            syncPortraitFrame();
+          }, 150);
         }).catch((message) => {
           alert(message);
         });
