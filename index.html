@@ -40,15 +40,16 @@
         display: flex !important;
         justify-content: center !important;
         align-items: center !important;
+        background: #0d0d0d !important;
       }
 
       #unity-container:fullscreen,
       #unity-container:-webkit-full-screen {
-        width: auto !important;
+        width: calc(100vh * 9 / 16) !important;
+        max-width: 100vw !important;
         height: 100vh !important;
-        max-width: calc(100vh * 9 / 16) !important;
         aspect-ratio: 9 / 16 !important;
-        margin: auto !important;
+        margin: 0 auto !important;
         display: flex !important;
         justify-content: center !important;
         align-items: center !important;
@@ -57,19 +58,14 @@
 
       #unity-canvas,
       #unity-container.unity-desktop #unity-canvas,
-      #unity-container.unity-mobile #unity-canvas {
+      #unity-container.unity-mobile #unity-canvas,
+      #unity-container:fullscreen #unity-canvas,
+      #unity-container:-webkit-full-screen #unity-canvas {
         width: 100% !important;
         height: 100% !important;
         max-width: 100% !important;
         max-height: 100% !important;
         display: block !important;
-      }
-
-      #unity-canvas:fullscreen,
-      #unity-canvas:-webkit-full-screen {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: contain !important;
       }
     </style>
   </head>
@@ -126,8 +122,29 @@
         showBanner: unityShowBanner,
       };
 
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function toggleContainerFullscreen() {
+        if (getFullscreenElement()) {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+          return;
+        }
+
+        if (container.requestFullscreen) {
+          container.requestFullscreen();
+        } else if (container.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        }
+      }
+
       function syncPortraitFrame() {
-        var isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        var isFullscreen = Boolean(getFullscreenElement());
         var heightRatio = isFullscreen ? 1.0 : 0.92;
         var widthRatio = isFullscreen ? 1.0 : 0.96;
 
@@ -161,8 +178,11 @@
           document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
         }).then((unityInstance) => {
           document.querySelector("#unity-loading-bar").style.display = "none";
-          document.querySelector("#unity-fullscreen-button").onclick = () => {
-            unityInstance.SetFullscreen(1);
+          var fsButton = document.querySelector("#unity-fullscreen-button");
+          fsButton.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleContainerFullscreen();
           };
           syncPortraitFrame();
         }).catch((message) => {
